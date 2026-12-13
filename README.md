@@ -4,7 +4,7 @@
 **Course:** INSY 8311 — Database Development with PL/SQL  
 **Instructor:** Eric Maniraguha  
 **Project PDB:** `B_28870_DORCAS_CUTWISE_DB`  
-**GitHub repository:** URL not configured in this local checkout; add the repository URL before submission.
+**GitHub repository:** https://github.com/izydorcas/cutwise-28870-dorcas
 
 CutWise addresses the difficulty small apparel and handcrafted-bag workshops have tracing issued material, planned and completed output, usable offcuts, scrap, and remaining stock. The database provides normalized reference data, transaction-safe PL/SQL workflows, date-policy triggers, and an audit log. A live read-only Streamlit monitor shows Phase VI audit events and Phase IV productivity results.
 
