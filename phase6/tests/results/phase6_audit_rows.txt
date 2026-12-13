@@ -1,0 +1,32 @@
+
+PDB_NAME
+------------------------------------------------------------------------------------------------------------------------------------------------------
+DATABASE_USER
+--------------
+B_28870_DORCAS_CUTWISE_DB
+DORCAS_ADMIN
+
+
+1 row selected.
+
+
+  AUDIT_ID DATABASE_USER  EVENT_TI POLICY_DAT TABLE_NAME           OPERATIO RESULT   ROWS_AFFECTED
+---------- -------------- -------- ---------- -------------------- -------- -------- -------------
+        53 DORCAS_ADMIN   03:29:10 2026-12-12 MATERIAL_ROLL        DELETE   ALLOWED              1
+        44 DORCAS_ADMIN   03:28:25 2026-12-12 MATERIAL_ROLL        UPDATE   ALLOWED              1
+        40 DORCAS_ADMIN   03:26:55 2026-12-12 MATERIAL_ROLL        INSERT   ALLOWED              1
+        36 DORCAS_ADMIN   03:26:41 2026-12-13 MATERIAL_ROLL        UPDATE   ALLOWED              1
+        35 DORCAS_ADMIN   03:26:41 2026-12-13 MATERIAL_ROLL        INSERT   ALLOWED              1
+        34 DORCAS_ADMIN   03:26:41 2026-12-13 MATERIAL_ROLL        INSERT   ALLOWED              1
+        30 DORCAS_ADMIN   03:26:41 2026-12-13 MATERIAL_ROLL        UPDATE   ALLOWED              1
+        24 DORCAS_ADMIN   03:26:41 2026-12-13 MATERIAL_ROLL        UPDATE   ALLOWED              1
+        21 DORCAS_ADMIN   03:26:41 2026-12-13 MATERIAL_ROLL        INSERT   ALLOWED              1
+        17 DORCAS_ADMIN   03:21:57 2026-12-13 MATERIAL_ROLL        UPDATE   ALLOWED              0
+        16 DORCAS_ADMIN   03:20:17 2026-12-13 MATERIAL_TYPE        INSERT   DENIED
+        14 DORCAS_ADMIN   03:20:17 2026-12-08 MATERIAL_ROLL        DELETE   DENIED
+        13 DORCAS_ADMIN   03:20:17 2026-12-08 MATERIAL_ROLL        UPDATE   DENIED
+        12 DORCAS_ADMIN   03:20:17 2026-12-12 MATERIAL_ROLL        INSERT   ALLOWED              1
+        10 DORCAS_ADMIN   03:20:17 2026-12-08 MATERIAL_TYPE        INSERT   DENIED
+
+15 rows selected.
+

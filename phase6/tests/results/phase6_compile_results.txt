@@ -1,0 +1,119 @@
+SQL> SELECT SYS_CONTEXT('USERENV','CON_NAME') pdb_name,
+  2  	    SYS_CONTEXT('USERENV','SESSION_USER') database_user FROM dual;
+
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DATABASE_USER                                                                                                                                                                       
+------------------------                                                                                                                                                            
+B_28870_DORCAS_CUTWISE_DB                                                                                                                                                           
+DORCAS_ADMIN                                                                                                                                                                        
+                                                                                                                                                                                    
+
+1 row selected.
+
+SQL> 
+SQL> PROMPT Phase VI compiler errors (must return no rows)
+Phase VI compiler errors (must return no rows)
+SQL> SELECT name, type, line, position, text
+  2    FROM user_errors
+  3   WHERE name IN (
+  4  	'FN_IS_RESTRICTED_DAY', 'PKG_PHASE6_POLICY', 'PKG_PHASE6_AUDIT',
+  5  	'TRG_P6_GUARD_DEPARTMENT', 'TRG_P6_GUARD_PRODUCTION_TEAM',
+  6  	'TRG_P6_GUARD_PRODUCTION_DAY', 'TRG_P6_GUARD_PRODUCTIVITY_OBSERVATION',
+  7  	'TRG_P6_GUARD_MATERIAL_TYPE', 'TRG_P6_GUARD_PRODUCT',
+  8  	'TRG_P6_GUARD_PATTERN', 'TRG_P6_GUARD_PRODUCTION_BATCH',
+  9  	'TRG_P6_GUARD_CUTTING_RUN', 'TRG_P6_GUARD_OFFCUT',
+ 10  	'TRG_P6_GUARD_ASSEMBLY_EVENT', 'TRG_P6_GUARD_WASTAGE_ALERT',
+ 11  	'TRG_P6_MATERIAL_ROLL_AUDIT', 'TRG_P6_HOLIDAYS_AUDIT'
+ 12   )
+ 13   ORDER BY name, sequence;
+
+no rows selected
+
+SQL> 
+SQL> PROMPT Phase VI object status (19 entries should be VALID)
+Phase VI object status (19 entries should be VALID)
+SQL> SELECT object_name, object_type, status
+  2    FROM user_objects
+  3   WHERE object_name IN (
+  4  	'FN_IS_RESTRICTED_DAY', 'PKG_PHASE6_POLICY', 'PKG_PHASE6_AUDIT',
+  5  	'TRG_P6_GUARD_DEPARTMENT', 'TRG_P6_GUARD_PRODUCTION_TEAM',
+  6  	'TRG_P6_GUARD_PRODUCTION_DAY', 'TRG_P6_GUARD_PRODUCTIVITY_OBSERVATION',
+  7  	'TRG_P6_GUARD_MATERIAL_TYPE', 'TRG_P6_GUARD_PRODUCT',
+  8  	'TRG_P6_GUARD_PATTERN', 'TRG_P6_GUARD_PRODUCTION_BATCH',
+  9  	'TRG_P6_GUARD_CUTTING_RUN', 'TRG_P6_GUARD_OFFCUT',
+ 10  	'TRG_P6_GUARD_ASSEMBLY_EVENT', 'TRG_P6_GUARD_WASTAGE_ALERT',
+ 11  	'TRG_P6_MATERIAL_ROLL_AUDIT', 'TRG_P6_HOLIDAYS_AUDIT'
+ 12   )
+ 13  	AND object_type IN ('FUNCTION','PACKAGE','PACKAGE BODY','TRIGGER')
+ 14   ORDER BY object_name, object_type;
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS                     
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------                    
+FN_IS_RESTRICTED_DAY                                                                                                             FUNCTION                VALID                      
+PKG_PHASE6_AUDIT                                                                                                                 PACKAGE                 VALID                      
+PKG_PHASE6_AUDIT                                                                                                                 PACKAGE BODY            VALID                      
+PKG_PHASE6_POLICY                                                                                                                PACKAGE                 VALID                      
+PKG_PHASE6_POLICY                                                                                                                PACKAGE BODY            VALID                      
+TRG_P6_GUARD_ASSEMBLY_EVENT                                                                                                      TRIGGER                 VALID                      
+TRG_P6_GUARD_CUTTING_RUN                                                                                                         TRIGGER                 VALID                      
+TRG_P6_GUARD_DEPARTMENT                                                                                                          TRIGGER                 VALID                      
+TRG_P6_GUARD_MATERIAL_TYPE                                                                                                       TRIGGER                 VALID                      
+TRG_P6_GUARD_OFFCUT                                                                                                              TRIGGER                 VALID                      
+TRG_P6_GUARD_PATTERN                                                                                                             TRIGGER                 VALID                      
+TRG_P6_GUARD_PRODUCT                                                                                                             TRIGGER                 VALID                      
+TRG_P6_GUARD_PRODUCTION_BATCH                                                                                                    TRIGGER                 VALID                      
+TRG_P6_GUARD_PRODUCTION_DAY                                                                                                      TRIGGER                 VALID                      
+TRG_P6_GUARD_PRODUCTION_TEAM                                                                                                     TRIGGER                 VALID                      
+TRG_P6_GUARD_PRODUCTIVITY_OBSERVATION                                                                                            TRIGGER                 VALID                      
+TRG_P6_GUARD_WASTAGE_ALERT                                                                                                       TRIGGER                 VALID                      
+TRG_P6_HOLIDAYS_AUDIT                                                                                                            TRIGGER                 VALID                      
+TRG_P6_MATERIAL_ROLL_AUDIT                                                                                                       TRIGGER                 VALID                      
+
+19 rows selected.
+
+SQL> 
+SQL> DECLARE
+  2    l_invalid_count PLS_INTEGER;
+  3    l_object_count PLS_INTEGER;
+  4  BEGIN
+  5    SELECT COUNT(*) INTO l_invalid_count
+  6  	 FROM user_objects
+  7  	WHERE object_name IN (
+  8  	  'FN_IS_RESTRICTED_DAY', 'PKG_PHASE6_POLICY', 'PKG_PHASE6_AUDIT',
+  9  	  'TRG_P6_GUARD_DEPARTMENT', 'TRG_P6_GUARD_PRODUCTION_TEAM',
+ 10  	  'TRG_P6_GUARD_PRODUCTION_DAY', 'TRG_P6_GUARD_PRODUCTIVITY_OBSERVATION',
+ 11  	  'TRG_P6_GUARD_MATERIAL_TYPE', 'TRG_P6_GUARD_PRODUCT',
+ 12  	  'TRG_P6_GUARD_PATTERN', 'TRG_P6_GUARD_PRODUCTION_BATCH',
+ 13  	  'TRG_P6_GUARD_CUTTING_RUN', 'TRG_P6_GUARD_OFFCUT',
+ 14  	  'TRG_P6_GUARD_ASSEMBLY_EVENT', 'TRG_P6_GUARD_WASTAGE_ALERT',
+ 15  	  'TRG_P6_MATERIAL_ROLL_AUDIT', 'TRG_P6_HOLIDAYS_AUDIT'
+ 16  	)
+ 17  	  AND object_type IN ('FUNCTION','PACKAGE','PACKAGE BODY','TRIGGER')
+ 18  	  AND status <> 'VALID';
+ 19  
+ 20    SELECT COUNT(*) INTO l_object_count
+ 21  	 FROM user_objects
+ 22  	WHERE object_name IN (
+ 23  	  'FN_IS_RESTRICTED_DAY', 'PKG_PHASE6_POLICY', 'PKG_PHASE6_AUDIT',
+ 24  	  'TRG_P6_GUARD_DEPARTMENT', 'TRG_P6_GUARD_PRODUCTION_TEAM',
+ 25  	  'TRG_P6_GUARD_PRODUCTION_DAY', 'TRG_P6_GUARD_PRODUCTIVITY_OBSERVATION',
+ 26  	  'TRG_P6_GUARD_MATERIAL_TYPE', 'TRG_P6_GUARD_PRODUCT',
+ 27  	  'TRG_P6_GUARD_PATTERN', 'TRG_P6_GUARD_PRODUCTION_BATCH',
+ 28  	  'TRG_P6_GUARD_CUTTING_RUN', 'TRG_P6_GUARD_OFFCUT',
+ 29  	  'TRG_P6_GUARD_ASSEMBLY_EVENT', 'TRG_P6_GUARD_WASTAGE_ALERT',
+ 30  	  'TRG_P6_MATERIAL_ROLL_AUDIT', 'TRG_P6_HOLIDAYS_AUDIT'
+ 31  	)
+ 32  	  AND object_type IN ('FUNCTION','PACKAGE','PACKAGE BODY','TRIGGER');
+ 33  
+ 34    IF l_object_count <> 19 OR l_invalid_count <> 0 THEN
+ 35  	 RAISE_APPLICATION_ERROR(-20740, 'Phase VI compile check failed: expected 19 VALID entries.');
+ 36    END IF;
+ 37    DBMS_OUTPUT.PUT_LINE('PASS: all 19 Phase VI function, package, and trigger entries are VALID.');
+ 38  END;
+ 39  /
+PASS: all 19 Phase VI function, package, and trigger entries are VALID.                                                                                                             
+
+PL/SQL procedure successfully completed.
+
+SQL> SPOOL OFF

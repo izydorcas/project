@@ -1,0 +1,284 @@
+
+TKPROF: Release 23.0.0.0.0 - Development on Sun Dec 13 03:29:02 2026
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_3005_P6_BATCH_CREATE.trc
+Trace file version:
+   Version 23.26.4.0.0
+   Build label:    RDBMS_23.26.4.0.0DBRU_LINUX.X64_261007.1
+Sort options: exeela  fchela  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+SQL ID: 2pmfmgqzzcr8b Plan Hash: 0
+
+INSERT INTO PRODUCTION_BATCH ( BATCH_ID, BATCH_CODE, PRODUCT_ID, 
+  DEFAULT_PATTERN_ID, PLANNED_UNITS, COMPLETED_UNITS, UNIT_COST, STARTED_ON, 
+  BATCH_STATUS ) 
+VALUES
+ ( :B6 , TRIM(:B5 ), :B4 , :B3 , :B2 , 0, NULL, :B1 , 'PLANNED' )
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0         14           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0         14           1
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 135     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         0          0          0  LOAD TABLE CONVENTIONAL  PRODUCTION_BATCH (cr=14 pr=0 pw=0 time=21537 us starts=1 direct read=0 direct write=0)
+
+********************************************************************************
+
+SQL ID: a0rczfha6kbaf Plan Hash: 3568537271
+
+SELECT COUNT(*) 
+FROM
+ HOLIDAYS WHERE HOLIDAY_DATE = TRUNC(:B1 )
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          1          0           0
+Fetch        1      0.00       0.00          0          1          0           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.00       0.00          0          2          0           1
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 135     (recursive depth: 2)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SORT AGGREGATE (cr=1 pr=0 pw=0 time=54 us starts=1 direct read=0 direct write=0)
+         0          0          0   INDEX UNIQUE SCAN PK_HOLIDAYS (cr=1 pr=0 pw=0 time=33 us starts=1 direct read=0 direct write=0 cost=1 size=9 card=1)(object id 74018)
+
+********************************************************************************
+
+SQL ID: 5tgyt7w3q9uyr Plan Hash: 0
+
+INSERT INTO PHASE6_AUDIT_LOG ( AUDIT_ID, DATABASE_USER, EVENT_TIME, 
+  POLICY_DATE, TABLE_NAME, OPERATION, RESULT, ROWS_AFFECTED ) 
+VALUES
+ ( :B6 , SYS_CONTEXT('USERENV', 'SESSION_USER'), SYSTIMESTAMP, :B5 , 
+  UPPER(:B4 ), UPPER(:B3 ), UPPER(:B2 ), :B1 )
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          1         11           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          1         11           1
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 135     (recursive depth: 2)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         0          0          0  LOAD TABLE CONVENTIONAL  PHASE6_AUDIT_LOG (cr=1 pr=0 pw=0 time=251 us starts=1 direct read=0 direct write=0)
+
+********************************************************************************
+
+SQL ID: 9ha8b4prjyprj Plan Hash: 2876963815
+
+SELECT PRODUCT_ID 
+FROM
+ PATTERN WHERE PATTERN_ID=:B1
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        1      0.00       0.00          0          2          0           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.00       0.00          0          2          0           1
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 135     (recursive depth: 2)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  TABLE ACCESS BY INDEX ROWID PATTERN (cr=2 pr=0 pw=0 time=37 us starts=1 direct read=0 direct write=0 cost=2 size=26 card=1)
+         1          1          1   INDEX UNIQUE SCAN PK_PATTERN (cr=1 pr=0 pw=0 time=18 us starts=1 direct read=0 direct write=0 cost=1 size=0 card=1)(object id 73990)
+
+********************************************************************************
+
+SQL ID: by4107qbtkywt Plan Hash: 1511178849
+
+SELECT SEQ_PHASE6_AUDIT_LOG.NEXTVAL 
+FROM
+ "SYS"."DUAL"
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        1      0.00       0.00          0          0          1           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.00       0.00          0          0          1           1
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 135     (recursive depth: 2)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SEQUENCE  SEQ_PHASE6_AUDIT_LOG (cr=1 pr=0 pw=0 time=1673 us starts=1 direct read=0 direct write=0)
+         1          1          1   FAST DUAL  (cr=0 pr=0 pw=0 time=4 us starts=1 direct read=0 direct write=0 cost=2 size=0 card=1)
+
+********************************************************************************
+
+SQL ID: 8sst43uk9rk8q Plan Hash: 0
+
+ROLLBACK
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          1         11           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          1         11           0
+
+Misses in library cache during parse: 0
+Parsing user id: 135     (recursive depth: 1)
+********************************************************************************
+
+SQL ID: 4zqtxwsk5bgb7 Plan Hash: 1422674917
+
+SELECT SEQ_PRODUCTION_BATCH.NEXTVAL 
+FROM
+ "SYS"."DUAL"
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        1      0.00       0.00          0          0          1           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.00       0.00          0          0          1           1
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 135     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SEQUENCE  SEQ_PRODUCTION_BATCH (cr=1 pr=0 pw=0 time=1655 us starts=1 direct read=0 direct write=0)
+         1          1          1   FAST DUAL  (cr=0 pr=0 pw=0 time=4 us starts=1 direct read=0 direct write=0 cost=2 size=0 card=1)
+
+********************************************************************************
+
+SQL ID: 8ggw94h7mvxd7 Plan Hash: 0
+
+COMMIT
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          1           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.00       0.00          0          0          1           0
+
+Misses in library cache during parse: 0
+Parsing user id: 135     (recursive depth: 2)
+********************************************************************************
+
+SQL ID: 5fvs0pr1j05dt Plan Hash: 0
+
+SAVEPOINT SP_CREATE_BATCH
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        0      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        1      0.00       0.00          0          0          0           0
+
+Misses in library cache during parse: 0
+Parsing user id: 135     (recursive depth: 1)
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        0      0.00       0.00          0          0          0           0
+Execute      0      0.00       0.00          0          0          0           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        0      0.00       0.00          0          0          0           0
+
+Misses in library cache during parse: 0
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse       15      0.00       0.00          0          0          0           0
+Execute     18      0.02       0.02          0          5         41           4
+Fetch       11      0.00       0.00          0         17          2          11
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       44      0.03       0.03          0         22         43          15
+
+Misses in library cache during parse: 7
+Misses in library cache during execute: 5
+
+    9  user  SQL statements in session.
+    4  internal SQL statements in session.
+   13  SQL statements in session.
+********************************************************************************
+Trace file: /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_3005_P6_BATCH_CREATE.trc
+Trace file compatibility: 12.2.0.0
+Sort options: exeela  fchela  
+       1  session in tracefile.
+       9  user  SQL statements in trace file.
+       4  internal SQL statements in trace file.
+      13  SQL statements in trace file.
+      11  unique SQL statements in trace file.
+     395  lines in trace file.
+       0  elapsed seconds in trace file.
+
+

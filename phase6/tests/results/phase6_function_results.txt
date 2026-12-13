@@ -1,0 +1,65 @@
+SQL> SELECT SYS_CONTEXT('USERENV','CON_NAME') pdb_name,
+  2  	    SYS_CONTEXT('USERENV','SESSION_USER') database_user FROM dual;
+
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DATABASE_USER                                                                                                                                                                       
+------------------------                                                                                                                                                            
+B_28870_DORCAS_CUTWISE_DB                                                                                                                                                           
+DORCAS_ADMIN                                                                                                                                                                        
+                                                                                                                                                                                    
+
+1 row selected.
+
+SQL> 
+SQL> DECLARE
+  2    l_monday DATE := TRUNC(SYSDATE, 'IW');
+  3    l_saturday DATE := TRUNC(SYSDATE, 'IW') + 5;
+  4    l_holiday_date DATE := TRUNC(SYSDATE, 'IW') + 6;
+  5    l_exists PLS_INTEGER;
+  6  BEGIN
+  7    SAVEPOINT sp_p6_date_test;
+  8  
+  9    SELECT COUNT(*) INTO l_exists FROM holidays WHERE holiday_date IN (l_saturday, l_holiday_date);
+ 10    WHILE l_exists > 0 LOOP
+ 11  	 l_saturday := l_saturday + 7;
+ 12  	 l_holiday_date := l_holiday_date + 7;
+ 13  	 SELECT COUNT(*) INTO l_exists FROM holidays WHERE holiday_date IN (l_saturday, l_holiday_date);
+ 14    END LOOP;
+ 15  
+ 16    pkg_phase6_policy.p_set_test_date(l_monday);
+ 17    IF fn_is_restricted_day(pkg_phase6_policy.fn_policy_date) <> 1 THEN
+ 18  	 RAISE_APPLICATION_ERROR(-20701, 'FAIL: simulated Monday must be restricted.');
+ 19    END IF;
+ 20    DBMS_OUTPUT.PUT_LINE('PASS: weekday is restricted.');
+ 21  
+ 22    pkg_phase6_policy.p_set_test_date(l_saturday);
+ 23    IF fn_is_restricted_day(pkg_phase6_policy.fn_policy_date) <> 0 THEN
+ 24  	 RAISE_APPLICATION_ERROR(-20702, 'FAIL: non-holiday Saturday must be allowed.');
+ 25    END IF;
+ 26    DBMS_OUTPUT.PUT_LINE('PASS: non-holiday weekend is allowed.');
+ 27  
+ 28    INSERT INTO holidays (holiday_date, holiday_name, created_by)
+ 29    VALUES (l_holiday_date, 'P6 TEST ONLY', SYS_CONTEXT('USERENV','SESSION_USER'));
+ 30    pkg_phase6_policy.p_set_test_date(l_holiday_date);
+ 31    IF fn_is_restricted_day(pkg_phase6_policy.fn_policy_date) <> 1 THEN
+ 32  	 RAISE_APPLICATION_ERROR(-20703, 'FAIL: configured holiday must be restricted.');
+ 33    END IF;
+ 34    DBMS_OUTPUT.PUT_LINE('PASS: configured holiday is restricted.');
+ 35  
+ 36    pkg_phase6_policy.p_clear_test_date;
+ 37    ROLLBACK TO sp_p6_date_test;
+ 38  EXCEPTION
+ 39    WHEN OTHERS THEN
+ 40  	 pkg_phase6_policy.p_clear_test_date;
+ 41  	 ROLLBACK TO sp_p6_date_test;
+ 42  	 RAISE;
+ 43  END;
+ 44  /
+PASS: weekday is restricted.                                                                                                                                                        
+PASS: non-holiday weekend is allowed.                                                                                                                                               
+PASS: configured holiday is restricted.                                                                                                                                             
+
+PL/SQL procedure successfully completed.
+
+SQL> SPOOL OFF

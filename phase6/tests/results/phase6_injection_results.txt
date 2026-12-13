@@ -1,0 +1,35 @@
+SQL> SELECT SYS_CONTEXT('USERENV','CON_NAME') pdb_name,
+  2  	    SYS_CONTEXT('USERENV','SESSION_USER') database_user FROM dual;
+
+PDB_NAME                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+DATABASE_USER                                                                                                                                                   
+------------------------                                                                                                                                        
+B_28870_DORCAS_CUTWISE_DB                                                                                                                                       
+DORCAS_ADMIN                                                                                                                                                    
+                                                                                                                                                                
+
+1 row selected.
+
+SQL> 
+SQL> DECLARE
+  2    l_untrusted_value VARCHAR2(80) := q'[' OR '1'='1' --]';
+  3    l_match_count PLS_INTEGER;
+  4  BEGIN
+  5    -- This is a static, bind-based predicate. The payload is a value, never SQL text.
+  6    SELECT COUNT(*)
+  7  	 INTO l_match_count
+  8  	 FROM product
+  9  	WHERE product_code = l_untrusted_value;
+ 10  
+ 11    IF l_match_count <> 0 THEN
+ 12  	 RAISE_APPLICATION_ERROR(-20721, 'FAIL: injection payload unexpectedly matched a product.');
+ 13    END IF;
+ 14    DBMS_OUTPUT.PUT_LINE('PASS: SQL injection text was treated as a literal value.');
+ 15  END;
+ 16  /
+PASS: SQL injection text was treated as a literal value.                                                                                                        
+
+PL/SQL procedure successfully completed.
+
+SQL> SPOOL OFF

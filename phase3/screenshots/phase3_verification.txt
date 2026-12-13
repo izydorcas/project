@@ -1,0 +1,78 @@
+
+EVIDENCE_TIMESTAMP
+---------------------------------------------------------------------------
+13-DEC-26 01.45.00.886333 AM +00:00
+
+1 row selected.
+
+=== 1. PDB status ===
+
+NAME                             OPEN_MODE    RESTRICTED SAVED_STATE
+-------------------------------- ------------ ---------- ------------
+B_28870_DORCAS_CUTWISE_DB        READ WRITE   NO         OPEN
+
+1 row selected.
+
+
+Session altered.
+
+
+CON_NAME
+------------------------------
+B_28870_DORCAS_CUTWISE_DB
+=== 2. Admin user tablespace defaults ===
+
+USERNAME         ACCOUNT_STATUS   DEFAULT_TABLESPACE   TEMPORARY_TABLESPACE
+---------------- ---------------- -------------------- --------------------
+DORCAS_ADMIN     OPEN             CUTWISE_DATA         CUTWISE_TEMP
+
+1 row selected.
+
+=== 3. Data and index tablespace file details ===
+
+TABLESPACE_NAME         SIZE_MB AUTOEXTEND    NEXT_MB     MAX_MB
+-------------------- ---------- ---------- ---------- ----------
+CUTWISE_DATA                100 YES                10       1024
+CUTWISE_IDX                  50 YES                10        500
+
+2 rows selected.
+
+=== 4. Temporary tablespace file details ===
+
+TABLESPACE_NAME         SIZE_MB AUTOEXTEND    NEXT_MB     MAX_MB
+-------------------- ---------- ---------- ---------- ----------
+CUTWISE_TEMP                 50 YES                10        500
+
+1 row selected.
+
+=== 5. User quotas ===
+
+USERNAME         TABLESPACE_NAME      MAX_BYTES
+---------------- -------------------- ----------------------------------------
+DORCAS_ADMIN     CUTWISE_DATA         UNLIMITED
+DORCAS_ADMIN     CUTWISE_IDX          UNLIMITED
+
+2 rows selected.
+
+=== 6. Requested HTTPS port (EM Express is desupported in 26ai) ===
+
+PL/SQL procedure successfully completed.
+
+
+CONFIGURED_HTTPS_PORT
+---------------------
+                 5570
+
+1 row selected.
+
+
+Session altered.
+
+=== 7. CDB archive log mode ===
+
+NAME                             LOG_MODE       DATABASE_ROLE
+-------------------------------- -------------- --------------
+FREE                             ARCHIVELOG     PRIMARY
+
+1 row selected.
+

@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Phase VI Report — CutWise</title><style>@page { size: A4; margin: 18mm 16mm; @bottom-right { content: "CutWise Phase VI · " counter(page); font-size: 8pt; color: #64748b; } }
+body { font-family: sans-serif; color: #172033; font-size: 10pt; line-height: 1.48; }
+h1 { color: #173b57; font-size: 22pt; } h2 { color: #1d526e; font-size: 14pt; margin-top: 18pt; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 12pt 0; }
+th, td { border: 1px solid #91a4b2; padding: 5px; vertical-align: top; } th { background: #e7f0f5; }
+code { background: #eef2f5; padding: 1px 3px; } li { margin: 3px 0; }
+</style></head><body><h1>Phase VI Report — Advanced Programming and Auditing</h1>
+<p><strong>Student:</strong> Dorcas Izabayo · <strong>ID:</strong> 28870 · <strong>Group:</strong> B (Tuesday)<br />
+<strong>Project:</strong> CutWise Project · <strong>PDB:</strong> <code>b_28870_dorcas_cutwise_db</code></p>
+<h2>Scope</h2>
+<p>The date policy guards INSERT, UPDATE, and DELETE on all 13 Phase IV business tables. Weekdays (Monday–Friday) and configured public holidays are denied; non-holiday weekend changes are allowed. <code>HOLIDAYS</code> is not weekday-guarded so calendar maintenance remains possible; a separate simple trigger audits calendar edits. <code>PHASE6_AUDIT_LOG</code> is excluded from its own triggers. Operational fixture rows are marked <code>P6 TEST</code> or <code>P6TRACE</code>; the public UCI benchmark is not used as workshop material data.</p>
+<h2>1. Holidays: next month and calendar boundaries</h2>
+<p><code>HOLIDAYS</code> stores one normalized DATE and a verified holiday label. The holiday administrator loads the official dates for the next calendar month; the report query selects dates from the first of next month inclusive to the first of the following month exclusive. <code>ADD_MONTHS</code> advances from the current month, so December rolls into January and leap-year February needs no special branch. The enforcement function compares the date being checked to an exact stored date; when that date becomes today, it is denied even if the row was entered earlier. The function does not invent holiday dates. <code>HOLIDAYS</code> starts empty until an administrator verifies the calendar.</p>
+<h2>2. Triggers and the compound trigger</h2>
+<p>Twelve statement-level simple triggers guard 12 business tables; the compound trigger guards <code>MATERIAL_ROLL</code>. A separate simple after-statement trigger audits holiday-calendar maintenance without applying the employee date restriction. The compound trigger: its before-statement section checks the policy and creates one audit event, its after-each-row section counts affected rows, and its after-statement section writes that count to the same audit event. A row trigger alone would create one event per row for a multirow statement, while a simple statement trigger cannot share row counts across timing sections without package-global state. The compound trigger keeps that state private to one statement and avoids querying the mutating table.</p>
+<h2>3. Auditing denied attempts</h2>
+<p>The audit writer uses <code>PRAGMA AUTONOMOUS_TRANSACTION</code> and commits only the audit row. A denied trigger call records DENIED and then raises <code>-20622</code>; the failed business statement rolls back, but its audit record is in a separate transaction and remains. If the audit write itself fails, the policy stops the business DML. ALLOWED means the date rule authorized the attempt; a later unrelated constraint error does not change that policy decision. The compound trigger adds <code>rows_affected</code> after a successful statement.</p>
+<h2>4. Performance and SQL Trace</h2>
+<p>Two trace scripts cover batch creation and the multi-step cut workflow. Each enables waits and bind capture in its own SQL*Plus session, rolls its business changes back, and prints the server trace-file path. Both raw server trace files and TKPROF output are saved in <code>trace/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Transaction</th>
+<th style="text-align: right;">Parse count / elapsed</th>
+<th style="text-align: right;">Execute count / elapsed</th>
+<th style="text-align: right;">Fetch count / elapsed</th>
+<th style="text-align: right;">CPU / elapsed</th>
+<th style="text-align: right;">Disk reads</th>
+<th style="text-align: right;">Consistent gets</th>
+<th style="text-align: right;">Current gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Batch creation</td>
+<td style="text-align: right;">23 / 0.00 s</td>
+<td style="text-align: right;">27 / 0.02 s</td>
+<td style="text-align: right;">15 / 0.00 s</td>
+<td style="text-align: right;">0.03 / 0.03 s</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">82</td>
+</tr>
+<tr>
+<td>Cut workflow</td>
+<td style="text-align: right;">58 / 0.01 s</td>
+<td style="text-align: right;">96 / 0.05 s</td>
+<td style="text-align: right;">50 / 0.00 s</td>
+<td style="text-align: right;">0.06 / 0.06 s</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">386</td>
+</tr>
+</tbody>
+</table>
+<p>These values sum each statement-level TKPROF Parse/Execute/Fetch row, including SQL run by triggers and PL/SQL. Times are rounded to hundredths of a second, so a displayed 0.00 is below the tool's reporting precision; no physical reads occurred in these cached fixture runs. The cut workflow made more calls and buffer gets than batch creation, as expected for its stock, cut, offcut, alert, trigger, and audit work. This small fixture run is not a production benchmark, and it does not justify a tuning change.</p>
+<h2>5. Access control</h2>
+<p><code>CUTWISE_EMPLOYEE_ROLE</code> reads business data and can write workshop tables, where triggers enforce the date rule. It cannot modify <code>HOLIDAYS</code> or read/write the audit log. <code>CUTWISE_READONLY_ROLE</code> has SELECT only. <code>CUTWISE_HOLIDAY_ADMIN_ROLE</code> can maintain holidays and read audit evidence. <code>CUTWISE_AUDITOR_ROLE</code> reads audit rows and reporting views. Roles are created without assigning them to invented permanent users; a DBA grants them to existing named accounts. The privilege test uses a temporary read-only account and removes it after verification. The schema owner remains trusted because an object owner can alter or disable its own triggers.</p>
+<h2>6. SQL injection</h2>
+<p>Injection could occur if untrusted values were concatenated into dynamic SQL. These Phase VI objects use static SQL; predicates compare user values as bind variables and no <code>EXECUTE IMMEDIATE</code> is used. <code>tests/02_sql_injection_test.sql</code> supplies SQL-looking text as a product-code value and checks that it is treated literally, not executed. The object-source review query checks for dynamic SQL. Least-privilege roles limit damage if an application is compromised.</p>
+<h2>7. Testing date-dependent behavior</h2>
+<p>The test package provides a session-only date override. As schema owner, tests simulate Monday (denied), a non-holiday Saturday (allowed), and a stored weekend holiday (denied) while the database clock remains unchanged. Weekday INSERT, UPDATE, and DELETE checks confirm the same policy trigger path. The test verifies the database user and audit rows after rolling back business fixtures. The override is not granted to employee or read-only roles and is cleared after each run.</p>
+<p><strong>Execution evidence:</strong> tests ran on 2026-12-13 in Oracle AI Database 26ai Free, PDB <code>B_28870_DORCAS_CUTWISE_DB</code>. The compile check found no compiler errors and all 19 Phase VI entries were VALID. Function checks passed for weekday restriction, non-holiday weekend allowance, and configured-holiday restriction. DML checks passed for weekday INSERT/UPDATE/DELETE denial, weekend INSERT allowance, holiday INSERT denial, audit persistence after rollback, and the compound-trigger affected-row count. The injection payload was treated as a literal. A temporary user granted only <code>CUTWISE_READONLY_ROLE</code> received ORA-41900 on UPDATE; the temporary account was then removed. SQL*Plus output is in <code>tests/results/</code>, and eight genuine image captures of the results are in <code>screenshots/</code>.</p>
+<h2>8. Feedback</h2>
+<p>My design feedback is that putting the date decision in one function keeps the simple and compound triggers consistent, and the autonomous audit writer gives denied attempts a durable record without committing the user's business changes. The hardest design part was testing date-dependent behavior and preserving audit evidence when the main DML is rejected. The completed trace shows substantially more SQL calls and buffer gets in the cut workflow; I would run a realistic-volume workload before choosing any performance changes. I would also automate importing verified public holidays.</p>
+<h2>Evidence checklist</h2>
+<ul>
+<li>[x] Compile status and PDB identity</li>
+<li>[x] Weekday INSERT, UPDATE, DELETE denied with the clear error</li>
+<li>[x] Weekend INSERT allowed</li>
+<li>[x] Holiday INSERT denied</li>
+<li>[x] ALLOWED and DENIED audit rows remain after test rollback</li>
+<li>[x] Compound trigger affected-row count</li>
+<li>[x] SQL injection test output</li>
+<li>[x] Read-only account receives a privilege error</li>
+<li>[x] Batch creation and cut-workflow TKPROF files and measured comparison</li>
+</ul>
+<h2>Screenshot evidence</h2>
+<p>The screenshots are real PNG captures of the displayed Oracle results. The screenshot index embeds all eight images: <a href="../screenshots/README.md"><code>../screenshots/README.md</code></a>.</p></body></html>

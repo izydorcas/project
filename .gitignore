@@ -1,0 +1,6 @@
+# Local application credentials. Keep real passwords out of version control.
+innovation/.streamlit/secrets.toml
+innovation/.env
+**/__pycache__/
+**/*.py[cod]
+.venv/

@@ -1,0 +1,32 @@
+
+Savepoint created.
+
+
+PL/SQL procedure successfully completed.
+
+PASS: pr_create_batch returned batch id 7                                                                                                   
+PASS: fn_batch_remaining_units returned 25                                                                                                  
+
+PL/SQL procedure successfully completed.
+
+
+  BATCH_ID BATCH_CODE                               PRODUCT_ID PLANNED_UNITS COMPLETED_UNITS BATCH_STATUS                                   
+---------- ---------------------------------------- ---------- ------------- --------------- ------------                                   
+         7 P7DEMO-26121304101532                            14            25               0 PLANNED                                        
+
+1 row selected.
+
+
+FUNCTION_REMAINING_UNITS                                                                                                                    
+------------------------                                                                                                                    
+                      25                                                                                                                    
+
+1 row selected.
+
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+P7 DEMO fixture rows were rolled back. Phase VI autonomous audit rows remain.

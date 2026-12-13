@@ -1,0 +1,27 @@
+
+PDB_NAME                                                                        
+--------------------------------------------------------------------------------
+DATABASE_USER                                                                   
+--------------------------------------------------------------------------------
+B_28870_DORCAS_CUTWISE_DB                                                       
+P6_RO_TEST                                                                      
+                                                                                
+
+1 row selected.
+
+
+ROLE                                                                            
+--------------------------------------------------------------------------------
+CUTWISE_READONLY_ROLE                                                           
+
+1 row selected.
+
+The following UPDATE must fail because the role has no UPDATE privilege.
+UPDATE dorcas_admin.material_roll SET roll_status = roll_status WHERE 1 = 0
+                    *
+ERROR at line 1:
+ORA-41900: missing UPDATE privilege on "DORCAS_ADMIN"."MATERIAL_ROLL"
+Help: https://docs.oracle.com/error-help/db/ora-41900/ 
+
+
+sqlcode 41900

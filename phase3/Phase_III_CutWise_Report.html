@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phase III — CutWise PDB Creation</title>
+
+</head>
+<body>
+<section class="page-break">
+  <h2>Execution summary</h2>
+  <p>All five numbered Phase III SQL*Plus scripts were run against the local Oracle AI Database Free container. The project PDB was created, opened for read/write access, and saved to reopen after a database restart. The PDB admin connected successfully and received the local DBA role.</p>
+  <table>
+    <thead><tr><th>Requirement</th><th>Verified result</th></tr></thead>
+    <tbody>
+      <tr><td>Project PDB</td><td><code>B_28870_DORCAS_CUTWISE_DB</code> · READ WRITE · RESTRICTED NO · saved state OPEN</td></tr>
+      <tr><td>PDB admin</td><td><code>DORCAS_ADMIN</code> · account OPEN · connected directly to the project PDB · DBA role active</td></tr>
+      <tr><td>Data tablespace</td><td><code>CUTWISE_DATA</code> · 100 MB · AUTOEXTEND YES · next 10 MB · maximum 1,024 MB (1 GB)</td></tr>
+      <tr><td>Index tablespace</td><td><code>CUTWISE_IDX</code> · 50 MB · AUTOEXTEND YES · next 10 MB · maximum 500 MB</td></tr>
+      <tr><td>Temporary tablespace</td><td><code>CUTWISE_TEMP</code> · 50 MB · AUTOEXTEND YES · next 10 MB · maximum 500 MB</td></tr>
+      <tr><td>Admin defaults</td><td>Default <code>CUTWISE_DATA</code> · temporary <code>CUTWISE_TEMP</code></td></tr>
+      <tr><td>Tablespace quotas</td><td>UNLIMITED on <code>CUTWISE_DATA</code> and <code>CUTWISE_IDX</code></td></tr>
+      <tr><td>Archive logging</td><td>CDB <code>FREE</code> · <code>ARCHIVELOG</code> · role PRIMARY. Enabled locally after configuring the recovery area.</td></tr>
+      <tr><td>HTTPS port</td><td>Port <code>5570</code> recorded as required by the student ID.</td></tr>
+      <tr><td>Visual administration</td><td>SQL Developer DBA panel shows the project PDB connection and all three CutWise tablespaces.</td></tr>
+    </tbody>
+  </table>
+  <h3>Database and tool environment</h3>
+  <p>Oracle AI Database 26ai Free, version 23.26.4.0.0, runs in the local Docker container <code>cutwise-oracle</code>. The image is the community-maintained <code>gvenzl/oracle-free:23.26.4-slim-faststart</code>; the Oracle registry login was unavailable, so the official image source could not be used. Database files persist in Docker volume <code>cutwise-oracle-data</code>. Host ports 1521 and 5570 are bound to localhost.</p>
+  <div class="note"><strong>EM Express compatibility:</strong> Oracle AI Database 26ai desupports Enterprise Manager Express. The exam's requested port was recorded, and the SQL Developer DBA panel was used as the specified visual fallback. The URL <code>https://localhost:5570/em</code> is not presented as an available application.</div>
+  <h3>Evidence files</h3>
+  <p>Seven dated screen captures are included on the following pages. The complete, uncut SQL*Plus output from <code>05_verify.sql</code> is also saved as <code>screenshots/phase3_verification.txt</code>. SQL*Plus database timestamps are UTC; the terminal screenshots show local CAT time where available.</p>
+  <h3>Script package</h3>
+  <p><code>01_create_pdb.sql</code> creates and opens the PDB; <code>02_create_user.sql</code> grants DBA inside the PDB; <code>03_tablespaces.sql</code> creates the three spaces and quotas; <code>04_archive_log.sql</code> checks CDB logging and explains its scope; <code>05_verify.sql</code> checks the final configuration and spools the output.</p>
+  <p class="muted">The PDB admin password follows the Phase III exam's first-name-only lab convention. It is not printed in this report or included in the repository. Do not reuse it outside the lab.</p>
+  <p class="muted">Oracle reference: <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/upgrd/oracle-database-changes-deprecations-desupports.html">Oracle AI Database 26ai changes and desupported features</a> (EM Express).</p>
+</section>
+<section class="exhibit">
+  <h2>Evidence 01 · Project PDB created</h2>
+  <p>Live SQL*Plus query confirms the PDB is open, unrestricted, and saved in OPEN state. Captured 13 December 2026, CAT; database timestamp is UTC.</p>
+  <img src="screenshots/01_pdb_created.png">
+</section>
+<section class="exhibit">
+  <h2>Evidence 02 · PDB admin connection</h2>
+  <p>Authenticated as DORCAS_ADMIN in the project PDB; DBA and PDB_DBA roles are active. Captured 13 December 2026, CAT.</p>
+  <img src="screenshots/02_admin_connected.png">
+</section>
+<section class="exhibit">
+  <h2>Evidence 03 · Tablespace sizes</h2>
+  <p>Live query displays the data, index, and temporary tablespace sizes, autoextend increments, and maximum sizes.</p>
+  <img src="screenshots/03_tablespaces_sizes.png">
+</section>
+<section class="exhibit">
+  <h2>Evidence 04 · Admin defaults and quotas</h2>
+  <p>The admin user's default and temporary tablespaces are set as required, with unlimited quotas on the data and index tablespaces.</p>
+  <img src="screenshots/04_user_defaults_quotas.png">
+</section>
+<section class="exhibit">
+  <h2>Evidence 05 · CDB archive log mode</h2>
+  <p>The actual archive mode and database role are shown alongside the project PDB open mode.</p>
+  <img src="screenshots/05_archive_log_mode.png">
+</section>
+<section class="exhibit exhibit-wide">
+  <h2>Evidence 06 · SQL Developer DBA panel</h2>
+  <p>SQL Developer shows the connected PDB admin, PDB service, all three CutWise tablespaces, and a live timestamp query. This is the management-panel fallback for AI Database 26ai.</p>
+  <img src="screenshots/06_dba_panel.png">
+</section>
+<section class="exhibit">
+  <h2>Evidence 07 · Verification summary</h2>
+  <p>Live SQL*Plus verification summary. The full spool is provided separately in <code>screenshots/phase3_verification.txt</code>.</p>
+  <img src="screenshots/07_verification_output.png">
+</section>
+</body>
+</html>

@@ -1,0 +1,154 @@
+SQL> 
+SQL> PROMPT Run as DORCAS_ADMIN in an isolated session; all fixture DML is rolled back.
+Run as DORCAS_ADMIN in an isolated session; all fixture DML is rolled back.
+SQL> SELECT SYS_CONTEXT('USERENV','CON_NAME') pdb_name,
+  2  	    SYS_CONTEXT('USERENV','SESSION_USER') database_user
+  3    FROM dual;
+
+PDB_NAME                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+DATABASE_USER                                                                                                                                                   
+------------------------                                                                                                                                        
+B_28870_DORCAS_CUTWISE_DB                                                                                                                                       
+DORCAS_ADMIN                                                                                                                                                    
+                                                                                                                                                                
+
+1 row selected.
+
+SQL> 
+SQL> DECLARE
+  2    l_stamp VARCHAR2(20) := TO_CHAR(SYSTIMESTAMP, 'YYMMDDHH24MISSFF3');
+  3    l_weekday DATE := TRUNC(SYSDATE, 'IW') + 1;
+  4    l_saturday DATE := TRUNC(SYSDATE, 'IW') + 5;
+  5    l_holiday_date DATE := TRUNC(SYSDATE, 'IW') + 6;
+  6    l_type_id material_type.material_type_id%TYPE;
+  7    l_roll_id material_roll.roll_id%TYPE;
+  8    l_count PLS_INTEGER := 0;
+  9    l_exists PLS_INTEGER;
+ 10    l_error_code PLS_INTEGER;
+ 11    l_test_started TIMESTAMP WITH TIME ZONE := SYSTIMESTAMP;
+ 12  
+ 13    PROCEDURE assert_true(p_condition BOOLEAN, p_message VARCHAR2) IS
+ 14    BEGIN
+ 15  	 IF p_condition IS NULL OR NOT p_condition THEN
+ 16  	   RAISE_APPLICATION_ERROR(-20710, 'FAIL: ' || p_message);
+ 17  	 END IF;
+ 18  	 DBMS_OUTPUT.PUT_LINE('PASS: ' || p_message);
+ 19    END;
+ 20  BEGIN
+ 21    SAVEPOINT sp_p6_dml_tests;
+ 22  
+ 23    SELECT COUNT(*) INTO l_exists FROM holidays WHERE holiday_date IN (l_saturday, l_holiday_date);
+ 24    WHILE l_exists > 0 LOOP
+ 25  	 l_saturday := l_saturday + 7;
+ 26  	 l_holiday_date := l_holiday_date + 7;
+ 27  	 SELECT COUNT(*) INTO l_exists FROM holidays WHERE holiday_date IN (l_saturday, l_holiday_date);
+ 28    END LOOP;
+ 29  
+ 30    -- Weekday INSERT must be denied and independently committed to the audit log.
+ 31    pkg_phase6_policy.p_set_test_date(l_weekday);
+ 32    l_error_code := 0;
+ 33    BEGIN
+ 34  	 INSERT INTO material_type(material_type_id, material_type_code, material_name,
+ 35  				   material_kind, base_unit)
+ 36  	 VALUES (seq_material_type.NEXTVAL, 'P6D' || l_stamp, 'P6 Denied ' || l_stamp,
+ 37  		 'FABRIC', 'M');
+ 38    EXCEPTION WHEN OTHERS THEN l_error_code := SQLCODE;
+ 39    END;
+ 40    assert_true(l_error_code = -20622, 'weekday INSERT is denied with a clear policy error');
+ 41  
+ 42    -- Weekend INSERT is permitted. The compound trigger records row count for the roll.
+ 43    pkg_phase6_policy.p_set_test_date(l_saturday);
+ 44    l_type_id := seq_material_type.NEXTVAL;
+ 45    INSERT INTO material_type(material_type_id, material_type_code, material_name,
+ 46  				 material_kind, base_unit)
+ 47    VALUES (l_type_id, 'P6A' || l_stamp, 'P6 Allowed ' || l_stamp, 'FABRIC', 'M');
+ 48    l_roll_id := seq_material_roll.NEXTVAL;
+ 49    INSERT INTO material_roll(roll_id, roll_code, material_type_id, received_on,
+ 50  				 received_qty, available_qty, unit_cost, roll_status)
+ 51    VALUES (l_roll_id, 'P6R' || l_stamp, l_type_id, TRUNC(SYSDATE),
+ 52  	       10, 10, 1, 'OPEN');
+ 53    DBMS_OUTPUT.PUT_LINE('PASS: non-holiday Saturday INSERTs succeeded.');
+ 54  
+ 55    -- Both UPDATE and DELETE attempts on a weekday are denied before touching the row.
+ 56    pkg_phase6_policy.p_set_test_date(l_weekday);
+ 57    l_error_code := 0;
+ 58    BEGIN
+ 59  	 UPDATE material_roll SET roll_status = 'HOLD' WHERE roll_id = l_roll_id;
+ 60    EXCEPTION WHEN OTHERS THEN l_error_code := SQLCODE;
+ 61    END;
+ 62    assert_true(l_error_code = -20622, 'weekday UPDATE is denied with a clear policy error');
+ 63  
+ 64    l_error_code := 0;
+ 65    BEGIN
+ 66  	 DELETE FROM material_roll WHERE roll_id = l_roll_id;
+ 67    EXCEPTION WHEN OTHERS THEN l_error_code := SQLCODE;
+ 68    END;
+ 69    assert_true(l_error_code = -20622, 'weekday DELETE is denied with a clear policy error');
+ 70  
+ 71    INSERT INTO holidays(holiday_date, holiday_name, created_by)
+ 72    VALUES (l_holiday_date, 'P6 TEST ONLY', SYS_CONTEXT('USERENV','SESSION_USER'));
+ 73    pkg_phase6_policy.p_set_test_date(l_holiday_date);
+ 74    l_error_code := 0;
+ 75    BEGIN
+ 76  	 INSERT INTO material_type(material_type_id, material_type_code, material_name,
+ 77  				   material_kind, base_unit)
+ 78  	 VALUES (seq_material_type.NEXTVAL, 'P6H' || l_stamp, 'P6 Holiday ' || l_stamp,
+ 79  		 'FABRIC', 'M');
+ 80    EXCEPTION WHEN OTHERS THEN l_error_code := SQLCODE;
+ 81    END;
+ 82    assert_true(l_error_code = -20622, 'configured holiday INSERT is denied');
+ 83  
+ 84    pkg_phase6_policy.p_clear_test_date;
+ 85  
+ 86    -- Audit rows are autonomous: they remain after the fixture transaction rolls back.
+ 87    ROLLBACK TO sp_p6_dml_tests;
+ 88    SELECT COUNT(*) INTO l_count FROM phase6_audit_log
+ 89  	WHERE database_user = SYS_CONTEXT('USERENV','SESSION_USER')
+ 90  	  AND event_time >= l_test_started
+ 91  	  AND table_name = 'MATERIAL_TYPE' AND operation = 'INSERT' AND result = 'DENIED';
+ 92    assert_true(l_count = 2, 'weekday and holiday INSERT denials remain in the audit log');
+ 93  
+ 94    SELECT COUNT(*) INTO l_count FROM phase6_audit_log
+ 95  	WHERE database_user = SYS_CONTEXT('USERENV','SESSION_USER')
+ 96  	  AND event_time >= l_test_started
+ 97  	  AND table_name = 'MATERIAL_TYPE' AND operation = 'INSERT' AND result = 'ALLOWED';
+ 98    assert_true(l_count = 1, 'allowed weekend INSERT is logged with the DB user');
+ 99  
+100    SELECT COUNT(*) INTO l_count FROM phase6_audit_log
+101  	WHERE database_user = SYS_CONTEXT('USERENV','SESSION_USER')
+102  	  AND event_time >= l_test_started
+103  	  AND table_name = 'MATERIAL_ROLL' AND operation = 'INSERT'
+104  	  AND result = 'ALLOWED' AND rows_affected = 1;
+105    assert_true(l_count = 1, 'compound trigger audit records its affected-row count');
+106  
+107    SELECT COUNT(*) INTO l_count FROM phase6_audit_log
+108  	WHERE database_user = SYS_CONTEXT('USERENV','SESSION_USER')
+109  	  AND event_time >= l_test_started
+110  	  AND table_name = 'MATERIAL_ROLL' AND operation IN ('UPDATE','DELETE')
+111  	  AND result = 'DENIED';
+112    assert_true(l_count = 2, 'weekday UPDATE and DELETE denials remain in the audit log');
+113    DBMS_OUTPUT.PUT_LINE('PASS: test fixture data rolled back; autonomous audit evidence remains.');
+114  EXCEPTION
+115    WHEN OTHERS THEN
+116  	 pkg_phase6_policy.p_clear_test_date;
+117  	 ROLLBACK TO sp_p6_dml_tests;
+118  	 DBMS_OUTPUT.PUT_LINE('FAIL: ' || SQLCODE || ' ' || SQLERRM);
+119  	 RAISE;
+120  END;
+121  /
+PASS: weekday INSERT is denied with a clear policy error                                                                                                        
+PASS: non-holiday Saturday INSERTs succeeded.                                                                                                                   
+PASS: weekday UPDATE is denied with a clear policy error                                                                                                        
+PASS: weekday DELETE is denied with a clear policy error                                                                                                        
+PASS: configured holiday INSERT is denied                                                                                                                       
+PASS: weekday and holiday INSERT denials remain in the audit log                                                                                                
+PASS: allowed weekend INSERT is logged with the DB user                                                                                                         
+PASS: compound trigger audit records its affected-row count                                                                                                     
+PASS: weekday UPDATE and DELETE denials remain in the audit log                                                                                                 
+PASS: test fixture data rolled back; autonomous audit evidence remains.                                                                                         
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> SPOOL OFF

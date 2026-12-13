@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="25.0.3">
+  <diagram id="cutwise-pipeline" name="CutWise Data Pipeline">
+    <mxGraphModel dx="2400" dy="1400" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="2400" pageHeight="1400">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="CutWise · Data pipeline" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=34;fontStyle=1;fontColor=#172b3f;" vertex="1" parent="1">
+          <mxGeometry x="80" y="35" width="2200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="stage1" value="&lt;b&gt;1. Source data&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#dce9ef&quot;&gt;Phase II · Phase 0 choice unavailable&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• UCI garment employee productivity benchmark&lt;br/&gt;• CC BY 4.0 · 92.7 KB · 1,197 rows × 15 fields&lt;br/&gt;• Untouched source: data/raw/garments_worker_productivity.csv" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=18;spacingTop=14;strokeColor=#d7e1e8;strokeWidth=2;fillColor=#ffffff;fontColor=#172b3f;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="80" y="210" width="500" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="stage2" value="&lt;b&gt;2. Quality &amp;amp; 3NF design&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#dce9ef&quot;&gt;Phase II&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• 506 missing WIP values; kept as unknown&lt;br/&gt;• 0 duplicate candidate keys; 0 invalid dates&lt;br/&gt;• 37 productivity values &amp;gt; 1 retained for review&lt;br/&gt;• UNF → 3NF · ERD · data dictionary" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=18;spacingTop=14;strokeColor=#d7e1e8;strokeWidth=2;fillColor=#ffffff;fontColor=#172b3f;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="660" y="210" width="500" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="stage3" value="&lt;b&gt;3. Oracle PDB&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#dce9ef&quot;&gt;Phase III&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• Oracle AI Database Free 26ai&lt;br/&gt;• PDB: B_28870_DORCAS_CUTWISE_DB&lt;br/&gt;• Admin: DORCAS_ADMIN&lt;br/&gt;• CUTWISE_DATA · CUTWISE_IDX · CUTWISE_TEMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=18;spacingTop=14;strokeColor=#d7e1e8;strokeWidth=2;fillColor=#ffffff;fontColor=#172b3f;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="210" width="500" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="stage4" value="&lt;b&gt;4. Clean &amp;amp; load&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#dce9ef&quot;&gt;Phase IV&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• CSV staged as text, then parsed and normalized&lt;br/&gt;• Trimmed names; mapped sweing → sewing&lt;br/&gt;• Blank WIP remains NULL; no source rows discarded&lt;br/&gt;• 1,197 rows in 4 benchmark tables&lt;br/&gt;• 9 workshop tables await verified measurements" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=18;spacingTop=14;strokeColor=#d7e1e8;strokeWidth=2;fillColor=#ffffff;fontColor=#172b3f;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="1820" y="210" width="500" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="stage5" value="&lt;b&gt;5. PL/SQL workflows&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#dce9ef&quot;&gt;Phase V&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• Batch, cut, and assembly procedures&lt;br/&gt;• pkg_cutwise_workflow.pr_record_cut&lt;br/&gt;• Scrap, stock-value, and remaining-unit functions&lt;br/&gt;• BULK COLLECT/FORALL cursor; analytic windows&lt;br/&gt;• Caller owns commit/rollback" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=18;spacingTop=14;strokeColor=#d7e1e8;strokeWidth=2;fillColor=#ffffff;fontColor=#172b3f;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="1820" y="800" width="500" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="stage6" value="&lt;b&gt;6. Rules, security &amp;amp; audit&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#dce9ef&quot;&gt;Phase VI&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• 13 business tables guard weekday/holiday DML&lt;br/&gt;• MATERIAL_ROLL compound trigger counts rows&lt;br/&gt;• Autonomous ALLOWED/DENIED audit events&lt;br/&gt;• Read-only, employee, holiday-admin, auditor roles&lt;br/&gt;• Static SQL and least-privilege grants" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=18;spacingTop=14;strokeColor=#d7e1e8;strokeWidth=2;fillColor=#ffffff;fontColor=#172b3f;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="800" width="500" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="stage7" value="&lt;b&gt;7. Live innovation&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#dce9ef&quot;&gt;Phase VII&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• Streamlit security and productivity monitor&lt;br/&gt;• python-oracledb Thin connection to this PDB&lt;br/&gt;• CUTWISE_DASHBOARD has SELECT-only auditor role&lt;br/&gt;• Bound date/result filters; no write interface" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=18;spacingTop=14;strokeColor=#d7e1e8;strokeWidth=2;fillColor=#ffffff;fontColor=#172b3f;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="660" y="800" width="500" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="stage8" value="&lt;b&gt;8. User-visible results&lt;/b&gt;&lt;br/&gt;&lt;font color=&quot;#dce9ef&quot;&gt;Phase VII&lt;/font&gt;&lt;br/&gt;&lt;br/&gt;• Audit outcomes by day and database user&lt;br/&gt;• Live 2015 department productivity results&lt;br/&gt;• PDB and connected account shown on screen&lt;br/&gt;• No invented workshop yield or offcut claims&lt;br/&gt;• Verified workshop data can extend future reports" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=18;spacingTop=14;strokeColor=#d7e1e8;strokeWidth=2;fillColor=#ffffff;fontColor=#172b3f;fontSize=17;" vertex="1" parent="1">
+          <mxGeometry x="80" y="800" width="500" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8aa0af;strokeWidth=3;endArrow=block;endFill=1;" edge="1" parent="1" source="stage1" target="stage2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8aa0af;strokeWidth=3;endArrow=block;endFill=1;" edge="1" parent="1" source="stage2" target="stage3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8aa0af;strokeWidth=3;endArrow=block;endFill=1;" edge="1" parent="1" source="stage3" target="stage4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8aa0af;strokeWidth=3;endArrow=block;endFill=1;" edge="1" parent="1" source="stage4" target="stage5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8aa0af;strokeWidth=3;endArrow=block;endFill=1;" edge="1" parent="1" source="stage5" target="stage6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8aa0af;strokeWidth=3;endArrow=block;endFill=1;" edge="1" parent="1" source="stage6" target="stage7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8aa0af;strokeWidth=3;endArrow=block;endFill=1;" edge="1" parent="1" source="stage7" target="stage8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
